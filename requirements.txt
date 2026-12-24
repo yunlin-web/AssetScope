@@ -1,0 +1,7 @@
+# AssetScope 仅使用 Python 标准库（argparse、xml、json、csv、socket、tkinter 等），
+# 运行时无需安装任何第三方依赖。
+#
+# 仅在需要重新打包可执行文件时才需要 PyInstaller：
+#   pip install pyinstaller
+#
+# pyinstaller>=6.0

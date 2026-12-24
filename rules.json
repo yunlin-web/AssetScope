@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "severity_weights": {
+    "critical": 25,
+    "high": 15,
+    "medium": 8,
+    "low": 3,
+    "info": 0
+  },
+  "rules": [
+    {
+      "id": "VSFTPD_234_BACKDOOR",
+      "port": 21,
+      "service": "ftp",
+      "product_regex": "vsftpd",
+      "version_regex": "^2\\.3\\.4",
+      "severity": "critical",
+      "title": "vsftpd 2.3.4 存在后门（CVE-2011-2523）",
+      "description": "vsftpd 2.3.4 源码被植入后门，攻击者可通过特制用户名在 6200 端口获得 root shell。",
+      "remediation": "立即升级到 vsftpd 3.x 及以上版本；无法升级时立刻下线该服务并排查是否被入侵。"
+    },
+    {
+      "id": "UNREALIRCD_BACKDOOR",
+      "service": "irc",
+      "product_regex": "UnrealIRCd",
+      "version_regex": "3\\.2\\.8\\.1",
+      "severity": "critical",
+      "title": "UnrealIRCd 3.2.8.1 存在后门（CVE-2010-2075）",
+      "description": "该版本 UnrealIRCd 包含远程命令执行后门，攻击者可发送特定字符串执行任意命令。",
+      "remediation": "升级到官方干净版本（3.2.8.1 之后的重编译版），检查主机是否已被植入后门。"
+    },
+    {
+      "id": "SAMBA_3X_RCE",
+      "port": [139, 445],
+      "service": "smb|netbios",
+      "product_regex": "Samba",
+      "version_regex": "^3\\.[0-5]\\.",
+      "severity": "critical",
+      "title": "Samba 3.x 存在远程命令执行风险（CVE-2007-2447 等）",
+      "description": "旧版 Samba 的 MS-RPC 与用户名映射逻辑存在命令注入，可被远程利用获取 root 权限。",
+      "remediation": "升级 Samba 到当前受支持版本；关闭不必要的 139/445 端口对外暴露；在边界防火墙阻断 SMB。"
+    },
+    {
+      "id": "TELNET_PLAINTEXT",
+      "port": 23,
+      "severity": "high",
+      "title": "Telnet 明文远程管理",
+      "description": "Telnet 以明文传输账号口令，可被中间人嗅探，且常用于弱口令爆破。",
+      "remediation": "停用 Telnet，改用 SSH；确需保留时限制源地址并通过跳板机访问。"
+    },
+    {
+      "id": "FTP_PLAINTEXT",
+      "port": 21,
+      "service": "ftp",
+      "severity": "medium",
+      "title": "FTP 明文文件传输",
+      "description": "FTP 协议明文传输凭据与数据，存在被嗅探和匿名访问的风险。",
+      "remediation": "改用 SFTP/FTPS；关闭匿名访问；限制可登录源 IP 与目录权限。"
+    },
+    {
+      "id": "SMB_EXPOSED",
+      "port": [139, 445],
+      "severity": "high",
+      "title": "SMB 服务对外暴露",
+      "description": "SMB 是勒索软件横向移动的主要入口，暴露在业务网段会显著扩大攻击面。",
+      "remediation": "在主机防火墙与边界设备限制 445/139 仅对受信管理网段开放；禁用 SMBv1。"
+    },
+    {
+      "id": "RDP_EXPOSED",
+      "port": 3389,
+      "severity": "high",
+      "title": "RDP 远程桌面暴露",
+      "description": "RDP 直接暴露易遭口令爆破与 BlueKeep 类漏洞利用。",
+      "remediation": "通过 VPN/堡垒机访问 RDP；启用 NLA 与账户锁定策略；限制源 IP。"
+    },
+    {
+      "id": "REDIS_UNAUTH",
+      "port": 6379,
+      "severity": "critical",
+      "title": "Redis 未授权访问风险",
+      "description": "Redis 默认无认证，暴露后可被写入 SSH 公钥或计划任务实现远程命令执行。",
+      "remediation": "绑定 127.0.0.1 或内网地址，开启 requirepass 与 ACL，禁止公网访问。"
+    },
+    {
+      "id": "MONGODB_UNAUTH",
+      "port": 27017,
+      "severity": "critical",
+      "title": "MongoDB 未授权访问风险",
+      "description": "MongoDB 默认不开启认证，暴露后可被直接读取、篡改或删除数据。",
+      "remediation": "启用认证与角色权限，限制监听地址，通过安全组仅放行应用服务器。"
+    },
+    {
+      "id": "MYSQL_EXPOSED",
+      "port": 3306,
+      "severity": "high",
+      "title": "MySQL 数据库端口对外暴露",
+      "description": "数据库端口直接暴露会放大弱口令爆破与提权风险。",
+      "remediation": "仅对应用服务器放行 3306；禁止 root 远程登录；定期审计账号权限。"
+    },
+    {
+      "id": "MSSQL_EXPOSED",
+      "port": 1433,
+      "severity": "high",
+      "title": "SQL Server 数据库端口对外暴露",
+      "description": "1433 暴露易遭口令爆破与 xp_cmdshell 滥用。",
+      "remediation": "通过防火墙限制访问源，禁用 xp_cmdshell，使用最小权限账号。"
+    },
+    {
+      "id": "ORACLE_EXPOSED",
+      "port": 1521,
+      "severity": "high",
+      "title": "Oracle 监听器对外暴露",
+      "description": "TNS 监听器暴露可导致实例枚举与口令爆破。",
+      "remediation": "限制 1521 访问源，关闭监听器明文服务，启用口令复杂度策略。"
+    },
+    {
+      "id": "RPCBIND_EXPOSED",
+      "service": "rpcbind",
+      "severity": "medium",
+      "title": "rpcbind 服务暴露",
+      "description": "rpcbind 会泄露主机上注册的 RPC 服务清单，常与 NFS 未授权访问组合利用。",
+      "remediation": "非必要场景关闭 rpcbind；需要时通过防火墙限制到受信网段。"
+    },
+    {
+      "id": "NFS_EXPOSED",
+      "port": 2049,
+      "severity": "high",
+      "title": "NFS 共享暴露",
+      "description": "NFS 若未配置客户端白名单，可被任意主机挂载并读写共享目录。",
+      "remediation": "在 /etc/exports 中限定客户端网段与 ro 权限；启用 Kerberos（sec=krb5）。"
+    },
+    {
+      "id": "RSERVICES",
+      "port": [512, 513, 514],
+      "severity": "high",
+      "title": "r 系列服务（rexec/rlogin/rsh）暴露",
+      "description": "r 服务基于主机信任关系认证，几乎无凭据校验，可被直接利用获取 shell。",
+      "remediation": "停用 rsh/rlogin/rexec，统一改用 SSH 并关闭 .rhosts 信任。"
+    },
+    {
+      "id": "X11_EXPOSED",
+      "port": [6000, 6001],
+      "severity": "high",
+      "title": "X11 图形服务对外暴露",
+      "description": "未授权的 X11 访问可导致屏幕窃取、键盘记录与远程命令执行。",
+      "remediation": "禁止 X11 监听 0.0.0.0，使用 SSH X11 转发；启用 xauth 认证。"
+    },
+    {
+      "id": "VNC_EXPOSED",
+      "port": [5900, 5901],
+      "severity": "high",
+      "title": "VNC 远程桌面暴露",
+      "description": "VNC 口令强度普遍较弱且传输未加密，易被爆破和嗅探。",
+      "remediation": "通过 SSH 隧道或 VPN 访问 VNC，设置强口令并限制源 IP。"
+    },
+    {
+      "id": "DOCKER_API_EXPOSED",
+      "port": [2375, 2376],
+      "severity": "critical",
+      "title": "Docker API 未授权暴露",
+      "description": "未启用 TLS 的 Docker API 可直接创建特权容器，等同于宿主机 root 权限。",
+      "remediation": "只监听 unix socket；需要远程访问时启用 TLS 双向认证并限制来源。"
+    },
+    {
+      "id": "ELASTICSEARCH_EXPOSED",
+      "port": 9200,
+      "severity": "critical",
+      "title": "Elasticsearch 未授权访问风险",
+      "description": "9200 暴露且未开启认证时，可被任意读取、删除索引数据。",
+      "remediation": "开启 X-Pack/安全认证，限制监听地址，通过反向代理做访问控制。"
+    },
+    {
+      "id": "KUBELET_EXPOSED",
+      "port": 10250,
+      "severity": "high",
+      "title": "Kubelet API 暴露",
+      "description": "Kubelet 10250 暴露可能导致容器逃逸与集群凭据泄露。",
+      "remediation": "启用 Kubelet 认证授权（Webhook），仅允许 API Server 网段访问。"
+    },
+    {
+      "id": "HTTP_CLEARTEXT",
+      "port": 80,
+      "severity": "low",
+      "title": "HTTP 明文 Web 服务",
+      "description": "业务通过明文 HTTP 提供，存在凭据与数据被窃听、页面被篡改的风险。",
+      "remediation": "启用 HTTPS 并强制跳转，配置 HSTS；关闭不必要的默认页面与管理后台。"
+    },
+    {
+      "id": "SMTP_OPEN",
+      "port": 25,
+      "severity": "medium",
+      "title": "SMTP 邮件服务暴露",
+      "description": "邮件服务暴露在业务网段可能被用于开放中继、垃圾邮件与账号枚举。",
+      "remediation": "限制 25 端口访问源，关闭开放中继，启用 SMTP 认证与速率限制。"
+    },
+    {
+      "id": "POP3_PLAINTEXT",
+      "port": 110,
+      "severity": "medium",
+      "title": "POP3 明文邮件服务",
+      "description": "POP3 明文传输账号口令，存在凭据泄露风险。",
+      "remediation": "改用 POP3S（995）或 IMAPS（993），关闭明文端口。"
+    },
+    {
+      "id": "IMAP_PLAINTEXT",
+      "port": 143,
+      "severity": "medium",
+      "title": "IMAP 明文邮件服务",
+      "description": "IMAP 明文传输账号口令，存在凭据泄露风险。",
+      "remediation": "改用 IMAPS（993），关闭明文 143 端口或强制 STARTTLS。"
+    },
+    {
+      "id": "TOMCAT_MANAGER",
+      "port": [8080, 8180, 8009],
+      "severity": "medium",
+      "title": "Tomcat/JSP 容器管理面暴露",
+      "description": "Tomcat 管理台与 AJP 连接器暴露可导致弱口令登录与文件上传 getshell。",
+      "remediation": "删除或加固 manager/host-manager 应用，AJP 绑定 127.0.0.1 并设置 secret。"
+    },
+    {
+      "id": "TCPWRAPPED_SERVICE",
+      "service": "tcpwrapped",
+      "severity": "low",
+      "title": "服务端口开放但连接被访问控制拦截",
+      "description": "Nmap 识别为 tcpwrapped，说明 TCP 三次握手被完成但应用层连接被主机访问控制（tcp_wrappers 或防火墙策略）立即关闭，服务存在性仍然暴露。",
+      "remediation": "确认该端口的业务必要性；如无需对外提供服务，直接关闭端口；保留时统一在边界与主机层做白名单收敛。"
+    },
+    {
+      "id": "OLD_OPENSSH",
+      "port": 22,
+      "service": "ssh",
+      "version_regex": "OpenSSH_[1-5]\\.",
+      "severity": "medium",
+      "title": "OpenSSH 版本过旧",
+      "description": "旧版 OpenSSH 存在多个已公开漏洞，且默认配置常允许口令登录。",
+      "remediation": "升级到受支持的 OpenSSH 版本；禁用口令登录，改用密钥认证并限制来源 IP。"
+    },
+    {
+      "id": "DRUPAL_7_RCE",
+      "service": "http",
+      "script_id": "http-generator",
+      "script_regex": "Drupal 7",
+      "severity": "high",
+      "title": "Drupal 7 存在 Drupalgeddon 系列远程代码执行风险",
+      "description": "页面指纹识别为 Drupal 7，该分支曾出现 CVE-2014-3704（Drupalgeddon）、CVE-2018-7600（Drupalgeddon2）等未授权远程代码执行漏洞，需确认具体小版本是否修复。",
+      "remediation": "将 Drupal 升级到受支持的版本（7.x 最新补丁版或迁移至 Drupal 9/10）；临时在边界 WAF 拦截已知利用特征，并检查站点是否已被植入 webshell。"
+    },
+    {
+      "id": "OLD_APACHE",
+      "service": "http",
+      "product_regex": "Apache httpd",
+      "version_regex": "^2\\.[0-2]\\.",
+      "severity": "high",
+      "title": "Apache httpd 版本过旧",
+      "description": "Apache 2.0/2.2 已停止维护，存在多个已公开的远程利用漏洞。",
+      "remediation": "升级到 Apache 2.4 受支持版本，收敛默认页面与目录遍历配置。"
+    },
+    {
+      "id": "SERVICE_EXPOSED_INFO",
+      "severity": "info",
+      "title": "服务指纹可被识别",
+      "description": "服务 banner 和版本信息可通过扫描直接获取，便于攻击者匹配已知漏洞。",
+      "remediation": "隐藏或最小化服务版本信息（如 ServerTokens Prod），并及时打补丁。"
+    }
+  ]
+}
